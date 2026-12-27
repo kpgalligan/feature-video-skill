@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Release</title>
+<style>
+  body { margin: 0; padding: 56px; background: #0d0d0d; color: #fff; font: 20px/1.5 system-ui; }
+  .card { background: #1a1a19; border: 1px solid #383835; border-radius: 12px; padding: 28px; margin-top: 24px; }
+  button { font: 600 20px system-ui; padding: 12px 24px; border: 0; border-radius: 8px; background: #3987e5; color: #fff; }
+  button:hover { background: #5ba0f0; }
+  .track { height: 14px; border-radius: 7px; background: #383835; margin-top: 24px; }
+  .fill { height: 14px; border-radius: 7px; background: #199e70; width: 0; transition: width 1s ease-out; }
+</style>
+<h1>Release 2.4</h1>
+<div class="card">
+  <button>Publish</button>
+  <div class="track"><div class="fill"></div></div>
+  <p id="status">Not published yet</p>
+</div>
+<script>
+  document.querySelector('button').onclick = () => {
+    document.querySelector('.fill').style.width = '100%';
+    document.querySelector('#status').textContent = 'Publishing';
+    setTimeout(() => (document.querySelector('#status').textContent = 'Published to 3 regions'), 1000);
+  };
+</script>
