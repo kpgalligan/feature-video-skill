@@ -1,6 +1,6 @@
 # feature-video
 
-A Claude Code skill that makes narrated feature videos. You ask for a video; Claude reads the feature, writes a script, and builds pictures that land on the words. Every video has the same theme, voice and music, so videos from different projects look like one series.
+A Claude Code skill that makes narrated feature videos. You ask for a video; Claude reads the feature, writes a script, and builds pictures that land on the words. Videos share a theme, voice and music, so videos from different projects look like one series.
 
 You get a 1080p video, captions, a thumbnail, a YouTube description with chapters, and the [Frame Job](https://github.com/kpgalligan/framejob) project, so you can finish the edit by hand.
 
@@ -100,8 +100,9 @@ To write your own, see [the script format](feature-video/references/story.md), [
 | to change | edit |
 |---|---|
 | one product's accent colour | `PRODUCT` in that video's `story.py` |
-| colours, fonts and layout everywhere | `feature-video/scenes/_prelude.js` |
-| the scene colours' default palette | `PALETTE` in `feature-video/scripts/video.py` |
+| the look of one family of products | `THEME` in the video's `story.py`, and a folder in `feature-video/themes/` ([how](feature-video/references/custom-scenes.md#a-theme)) |
+| the default colours, fonts and palette | `feature-video/themes/house/` |
+| what every scene can draw | `feature-video/scenes/_prelude.js` |
 | the voice | `HOUSE_VOICE` in `feature-video/scripts/lib/voice.py` |
 | the music | `feature-video/scripts/lib/music.py` |
 

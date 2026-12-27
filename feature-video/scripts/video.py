@@ -30,7 +30,6 @@ from framejob import FrameJob, ticks  # noqa: E402
 
 FPS = 30
 VOICE_LEAD = 0.35  # a beat's narration starts this long after the beat
-PALETTE = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0a8f0a", "#9085e9"]
 WINDOW = (1680, 945, 20.5)  # what a page or recording fills in scenes/window.js: w, h, y offset
 MUSIC_VOLUME = 1.5  # the owner's level, by ear, under the house voice
 
@@ -67,9 +66,33 @@ def new(folder):
 
 # ---- the plan: every time in the video comes from the narration
 
-def scene_files(folder):
-    """The skill's scenes, with the video's own graphics/ added or replacing them."""
-    return {p.stem: p for where in (SKILL / "scenes", folder / "graphics") for p in where.glob("[!_]*.js")}
+def theme_folder(folder, story):
+    """The story's THEME: a folder in the skill's themes/, or a path from the video folder."""
+    name = getattr(story, "THEME", "house")
+    for theme in (SKILL / "themes" / name, folder / name):
+        if (theme / "theme.js").exists():
+            return theme
+    raise SystemExit(f"no theme {name!r}. Themes: {', '.join(sorted(p.parent.name for p in SKILL.glob('themes/*/theme.js')))}")
+
+
+def scene_files(folder, theme):
+    """The skill's scenes, then the theme's, then the video's own graphics/, each adding or replacing."""
+    return {p.stem: p for where in (SKILL / "scenes", theme, folder / "graphics")
+            for p in where.glob("[!_]*.js") if p.name != "theme.js"}
+
+
+def product_of(story, theme):
+    """(PRODUCT, palette). A theme can know its apps: PRODUCT's `app` names one in theme.json, and
+    PRODUCT adds to or overrides what it says."""
+    known = json.loads((theme / "theme.json").read_text())
+    palette, app = getattr(story, "PALETTE", known["palette"]), story.PRODUCT.get("app")
+    if app and app not in known.get("apps", {}):
+        raise SystemExit(f"PRODUCT app {app!r} is not in {theme / 'theme.json'}: {', '.join(known.get('apps', {})) or 'it has none'}")
+    product = {"accent": palette[0], **(known["apps"][app] if app else {}), **story.PRODUCT}
+    if product.get("wordmark"):  # the scenes draw its shapes, not the file
+        drawing = (theme / "wordmarks" / product["wordmark"]).read_text()
+        product["wordmark"] = re.sub(r"<title>.*?</title>|</?svg[^>]*>", "", drawing).strip()
+    return product, palette
 
 
 def load_story(folder):
@@ -79,7 +102,7 @@ def load_story(folder):
     story = importlib.util.module_from_spec(spec)
     sys.dont_write_bytecode = True
     spec.loader.exec_module(story)
-    seen, scenes = set(), scene_files(folder)
+    seen, scenes = set(), scene_files(folder, theme_folder(folder, story))
     for i, beat in enumerate(story.BEATS):
         kinds = [k for k in ("scene", "page", "clip", "hold") if beat.get(k)]
         where = f"beat {beat.get('id', i)!r}"
@@ -196,11 +219,11 @@ def assemble(folder, story, beats, lines, total, work, out, draft, keep):
     movies |= {r[0]["id"]: clip_movie(folder, work, r) for r in runs if r[0].get("clip")}
     bed = music.bed(str(work / "bed.wav"), total + 1)
 
-    palette = getattr(story, "PALETTE", PALETTE)
-    product = {"accent": palette[0], **story.PRODUCT}
+    theme = theme_folder(folder, story)
+    product, palette = product_of(story, theme)
     prelude = (f"const PRODUCT = {json.dumps(product)}, PALETTE = {json.dumps(palette)};\n"
-               + (SKILL / "scenes/_prelude.js").read_text())
-    modules = scene_files(folder)
+               + (theme / "theme.js").read_text() + (SKILL / "scenes/_prelude.js").read_text())
+    modules = scene_files(folder, theme)
     used = {"backdrop"} | {r[0]["scene"] for r in runs if r[0].get("scene")} | ({"window"} if movies else set())
 
     package = out / f"{slug}.framejob"
@@ -209,6 +232,12 @@ def assemble(folder, story, beats, lines, total, work, out, draft, keep):
     warnings = []
     with FrameJob(work / "framejob.log") as fj:
         fj.call("new_project", path=str(package))
+        for font in sorted((theme / "fonts").glob("*.[ot]tf")):
+            fj.call("import_graphic_font", path=str(font))
+        if product.get("icon"):
+            product_icon = fj.call("import_graphic_asset", path=str(theme / "assets" / product["icon"]))["name"]
+            if product_icon != product["icon"]:
+                raise SystemExit(f"{product['icon']}: Frame Job renamed it {product_icon}; rename the file")
         for name in sorted(used):
             written = fj.call("write_graphic", name=name, source=prelude + modules[name].read_text())
             if not written.get("ok"):

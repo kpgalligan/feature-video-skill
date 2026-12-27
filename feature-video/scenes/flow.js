@@ -10,7 +10,7 @@ export function render(frame, props, ctx) {
     return (i ? line(`M ${x(i) - gap + 5} ${y + h / 2} h ${gap - 10}`, on(ctx, m[i] - 0.35, 0.3)) : "") +
       `<g opacity="${Math.max(0.3 * on(ctx, 0.4), lit)}">${card(x(i), y, w, h, { stroke: act > 0.02 ? INK : c, sw: act > 0.02 ? 5 : 3 })}
       <rect x="${x(i)}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}" opacity="${0.16 + 0.24 * lit * (1 - act) + 0.84 * act}"/>
-      ${sans(x(i) + w / 2, y + (s.detail ? 54 : 70), s.name, 36, INK, { anchor: "middle", max: w - 24 })}${s.detail ? mono(x(i) + w / 2, y + 91, s.detail, 22, act > 0.5 ? INK : INK2, { anchor: "middle", max: w - 24 }) : ""}</g>`;
+      ${sans(x(i) + w / 2, y + (s.detail ? 54 : 70), s.name, 36, act > 0.5 ? ON : INK, { anchor: "middle", max: w - 24 })}${s.detail ? mono(x(i) + w / 2, y + 91, s.detail, 22, act > 0.5 ? ON : INK2, { anchor: "middle", max: w - 24 }) : ""}</g>`;
   }).join("");
   const per = n === 4 ? 4 : 3, cw = (WIDE - (per - 1) * 45) / per;
   const withCards = N.map((s, i) => ({ ...s, i })).filter((s) => s.card);

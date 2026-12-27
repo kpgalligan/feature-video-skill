@@ -1,6 +1,17 @@
 # story.py
 
-`PRODUCT` (`name`, `slug`, `accent`), `YOUTUBE` (`title`, `description`) and `BEATS`. Optional `PALETTE`: seven hex colours in place of the house ones, for a product whose own UI already colour-codes the same things.
+`PRODUCT` (`name`, `slug`, `accent`), `YOUTUBE` (`title`, `description`) and `BEATS`. Optional `THEME`, and `PALETTE`: seven hex colours in place of the theme's, for a product whose own UI already colour-codes the same things.
+
+## Themes
+
+`THEME` names a folder in the skill's `themes/`, or a path from the video folder. Without it a video has the `house` theme.
+
+| theme | for |
+|---|---|
+| `house` | everything else |
+| `boppa-llewyn` | every Boppa Llewyn app. `PRODUCT = {"app": "doctored", "slug": "levels"}` brings its name, icon, wordmark, tagline and url: `doctored`, `frame-job` or `demon-cleaner`, from its `theme.json` |
+
+In `boppa-llewyn`, a feature's title takes `name` in the scene's data ("Levels", with the app's icon and wordmark above it); without a `name` the app itself is the title. An `outro` with empty data closes on the app's tagline and url.
 
 ## A beat
 

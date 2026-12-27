@@ -1,6 +1,6 @@
 ---
 name: feature-video
-description: Makes a narrated feature or explainer video for a project in the shared house theme, with the ElevenLabs voice, the music bed and Frame Job. Use when the user wants a feature, demo, walkthrough or explainer video, or wants to change one made with this skill.
+description: Makes a narrated feature or explainer video for a project in a shared theme (the house one, or Boppa Llewyn's for its apps), with the ElevenLabs voice, the music bed and Frame Job. Use when the user wants a feature, demo, walkthrough or explainer video, or wants to change one made with this skill.
 ---
 
 # feature-video
@@ -27,6 +27,7 @@ Done when each claim you plan to make has a file or a screen behind it.
 
 Write `story.py`: read [references/story.md](references/story.md) for the beat keys and the scenes. For any beat that shows a web page, a native app or a picture, also read [references/footage.md](references/footage.md). When no built-in scene can draw an idea, read [references/custom-scenes.md](references/custom-scenes.md).
 
+- Set `THEME` when the product has one: `boppa-llewyn` for every Boppa Llewyn app (Doctored, Frame Job, Demon Cleaner). story.md lists them.
 - Shape: what it is, how it works, the real thing in use, where to get it. A quick tip runs 30 to 60 s, a feature 90 to 110 s, a whole product up to 3 minutes.
 - One idea a beat, in one to three short sentences written to be spoken.
 - Show the real product for at least a third of a feature video. Diagrams explain; footage convinces.

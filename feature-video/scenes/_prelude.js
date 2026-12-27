@@ -1,8 +1,7 @@
-// The house theme. video.py puts `const PRODUCT = {...}, PALETTE = [...];` and then this file in
-// front of every scene, the skill's own and a video's, so all of these names are in scope.
-const CARD = "#1a1a19", LINE = "#383835", INK = "#ffffff", INK2 = "#c3c2b7", MUTED = "#898781", GOOD = "#35c435", WARN = "#ec835a";
+// What every scene can use. video.py puts `const PRODUCT = {...}, PALETTE = [...];`, the theme's
+// theme.js (its colours and fonts: CARD ... HEAD) and then this file in front of every scene, the
+// skill's own and a video's, so all of these names are in scope.
 const LEFT = 96, RIGHT = 1824, WIDE = RIGHT - LEFT; // the page margins, on a 1920 x 1080 canvas
-const FONT = { head: "Darker Grotesque", sans: "Source Sans 3", mono: "IBM Plex Mono" };
 
 export const schema = {
   data: { type: "string", default: "{}", animate: false },   // the beat's `data`, as JSON
@@ -25,14 +24,14 @@ const show = (k, body, dy = 22) => (k <= 0 ? "" : `<g opacity="${k}" transform="
 const typed = (ctx, s, at, cps = 34) => s.slice(0, Math.max(0, Math.floor((ctx.time - at) * cps)));
 
 // ---- drawing
-const text = (family, weight) => (x, y, s, size, fill = INK, o = {}) => {
-  const w = o.weight ?? weight;
+const text = (family, weight, tracking = 0) => (x, y, s, size, fill = INK, o = {}) => {
+  const w = o.weight ?? weight, track = o.track ?? tracking; // letter spacing, in em
   // o.max shrinks the text to a width instead of letting it run on.
-  const fit = o.max ? Math.min(size, fitText(String(s) || " ", o.max, { family, weight: w }, { min: 12, max: size })) : size;
-  return `<text x="${x}" y="${y}" xml:space="preserve" text-anchor="${o.anchor ?? "start"}" font-family="'${family}'" font-weight="${w}" font-size="${fit}" fill="${fill}">${escapeXml(s)}</text>`;
+  const fit = o.max ? Math.min(size, fitText(String(s) || " ", o.max, { family, weight: w, letterSpacing: Math.max(0, track) * size }, { min: 12, max: size })) : size;
+  return `<text x="${x}" y="${y}" xml:space="preserve" text-anchor="${o.anchor ?? "start"}" font-family="'${family}'" font-weight="${w}" font-size="${fit}"${track ? ` letter-spacing="${track * fit}"` : ""} fill="${fill}">${escapeXml(s)}</text>`;
 };
-const head = text(FONT.head, 900), sans = text(FONT.sans, 600), body = text(FONT.sans, 400), mono = text(FONT.mono, 400);
-const heading = (ctx, s) => (s ? show(on(ctx, 0.15), head(LEFT - 4, 180, s, 84, INK, { max: WIDE })) : "");
+const head = text(FONT.head, HEAD.weight, HEAD.track), sans = text(FONT.sans, 600), body = text(FONT.sans, 400), mono = text(FONT.mono, 400);
+const heading = (ctx, s) => (s ? show(on(ctx, 0.15), head(LEFT - 4, 180, s, HEAD.size, INK, { max: WIDE })) : "");
 const card = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 14}" fill="${o.fill ?? CARD}" stroke="${o.stroke ?? LINE}" stroke-width="${o.sw ?? 2}"/>`;
 const line = (d, k, color = INK2, w = 4) => {
   if (k <= 0) return "";

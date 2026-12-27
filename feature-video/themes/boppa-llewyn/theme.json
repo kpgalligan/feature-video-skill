@@ -1,0 +1,8 @@
+{
+  "palette": ["#4cc39a", "#f2c14e", "#f4653f", "#6ea8fe", "#c39bf5", "#a3c957", "#f08fb4"],
+  "apps": {
+    "doctored": {"name": "Doctored", "tagline": "Fixing Pixels.", "url": "doctored.boppallewyn.com", "icon": "doctored.png", "wordmark": "doctored.svg"},
+    "frame-job": {"name": "Frame Job", "url": "framejob.boppallewyn.com", "icon": "frame-job.png", "wordmark": "frame-job.svg"},
+    "demon-cleaner": {"name": "Demon Cleaner", "url": "boppallewyn.com/demon-cleaner", "icon": "demon-cleaner.png"}
+  }
+}
