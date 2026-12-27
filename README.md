@@ -4,6 +4,10 @@ A Claude Code skill that makes narrated feature videos. You ask for a video; Cla
 
 You get a 1080p video, captions, a thumbnail, a YouTube description with chapters, and the [Frame Job](https://github.com/kpgalligan/framejob) project, so you can finish the edit by hand.
 
+[![Watch the feature-video skill video on YouTube](https://img.youtube.com/vi/gDxaZoTIkCA/hqdefault.jpg)](https://www.youtube.com/watch?v=gDxaZoTIkCA)
+
+[Watch the 2-minute video](https://www.youtube.com/watch?v=gDxaZoTIkCA): what the skill does and how to set it up. It was made with the skill.
+
 ## Install
 
 You need a Mac with:
