@@ -1,5 +1,6 @@
 // {heading? | prompt?, nodes: [{name, detail?, card?: {title, lines}}]}: up to 7 steps in a row.
-// Node i lights on cue i and its card appears under the row, three cards at a time.
+// Node i lights on cue i and its card appears under the row, in columns: four at a time
+// under four nodes, otherwise three.
 export function render(frame, props, ctx) {
   const d = dataOf(props), N = d.nodes.slice(0, 7), n = N.length, m = marksOf(props, n);
   const gap = n > 5 ? 36 : 45, w = Math.min(546, (WIDE - (n - 1) * gap) / n), h = 118, y = 340;
@@ -11,10 +12,12 @@ export function render(frame, props, ctx) {
       <rect x="${x(i)}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}" opacity="${0.16 + 0.24 * lit * (1 - act) + 0.84 * act}"/>
       ${sans(x(i) + w / 2, y + (s.detail ? 54 : 70), s.name, 36, INK, { anchor: "middle", max: w - 24 })}${s.detail ? mono(x(i) + w / 2, y + 91, s.detail, 22, act > 0.5 ? INK : INK2, { anchor: "middle", max: w - 24 }) : ""}</g>`;
   }).join("");
+  const per = n === 4 ? 4 : 3, cw = (WIDE - (per - 1) * 45) / per;
   const withCards = N.map((s, i) => ({ ...s, i })).filter((s) => s.card);
-  const cards = withCards.map((s, j) => { const next = withCards[(Math.floor(j / 3) + 1) * 3];
-    const k = on(ctx, m[s.i] + (j % 3 === 0 && j ? 0.45 : 0.25)) * (next ? 1 - on(ctx, m[next.i] - 0.05, 0.3) : 1);
-    return show(k, noteCard(LEFT + (j % 3) * 591, 600, 546, colorOf(s.i), s.card.title, s.card.lines)); }).join("");
+  const rows = Math.max(2, ...withCards.map((s) => s.card.lines.length));
+  const cards = withCards.map((s, j) => { const next = withCards[(Math.floor(j / per) + 1) * per];
+    const k = on(ctx, m[s.i] + (j % per === 0 && j ? 0.45 : 0.25)) * (next ? 1 - on(ctx, m[next.i] - 0.05, 0.3) : 1);
+    return show(k, noteCard(LEFT + (j % per) * (cw + 45), 600, cw, colorOf(s.i), s.card.title, s.card.lines, rows)); }).join("");
   const top = d.prompt ? show(on(ctx, 0.1), card(LEFT, 96, Math.min(WIDE, 100 + measureText("> " + d.prompt, { family: FONT.mono, size: 34 }).width), 84) + mono(124, 150, "> " + typed(ctx, d.prompt, 0.5), 34)) : heading(ctx, d.heading);
   return page(ctx, top + nodes + cards);
 }

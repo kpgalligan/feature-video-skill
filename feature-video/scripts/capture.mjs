@@ -126,7 +126,8 @@ for (let f = 0; f < hi; f++) {
   const filmed = f >= lo && (!stills || f % 30 === 15);
   await page.evaluate(([step, x, y, age]) => { // CSS animations and transitions, then the pointer
     for (const a of document.getAnimations()) {
-      if (a.playState === 'finished') continue;
+      // Scroll-driven animations have their own timeline and follow the scroll already.
+      if (a.playState === 'finished' || a.timeline !== document.timeline) continue;
       a.pause();
       const t = Number(a.currentTime ?? 0) + step, end = a.effect?.getComputedTiming().endTime ?? Infinity;
       if (t >= end) a.finish(); else a.currentTime = t;
